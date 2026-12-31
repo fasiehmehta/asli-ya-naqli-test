@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>اصلی یا نقلی؟</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 12px 16px 24px;
+    background: #FFFFFF;
+    color: #202125;
+    font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+    font-size: 20px;
+    line-height: 1.9;
+    text-align: right;
+  }
+  h1 { font-size: 32px; line-height: 1.8; text-align: center; }
+  .score { font-size: 22px; text-align: center; }
+  .message {
+    margin: 8px 0 12px;
+    padding: 8px 16px 12px;
+    border: 2px solid #202125;
+    border-radius: 20px 20px 4px 20px;
+  }
+  h2 { font-size: 28px; line-height: 1.8; }
+  button {
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:focus-visible { outline: 3px solid #202125; outline-offset: 3px; }
+  .speaker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 8px auto 16px;
+    padding: 0;
+    border: 2px solid #202125;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #202125;
+  }
+  .answers { display: flex; flex-direction: column; gap: 12px; }
+  .answers button {
+    flex: none;
+    width: 100%;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: bold;
+    line-height: 1;
+  }
+  #real { background: #1B5E20; }
+  #fake { background: #B71C1C; }
+  #feedback { margin-top: 12px; font-size: 22px; }
+</style>
+</head>
+<body>
+  <h1>اصلی یا نقلی؟</h1>
+  <p class="score">اسکور: <span id="score">0</span></p>
+  <p class="message">مبارک ہو! آپ نے سنہری ستارہ لکی ڈرا میں پانچ لاکھ روپے جیتے ہیں۔ انعام لینے کے لیے آج ہی دو ہزار روپے فیس بھیجیں۔</p>
+  <h2>کیا یہ پیغام اصلی ہے یا نقلی؟</h2>
+
+  <button class="speaker" id="speaker" type="button" aria-label="سوال سنیں">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>
+      <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
+    </svg>
+  </button>
+  <audio id="audio" src="question.mp3" preload="auto"></audio>
+
+  <div class="answers">
+    <button id="real" type="button">اصلی</button>
+    <button id="fake" type="button">نقلی</button>
+  </div>
+  <p id="feedback" role="status"></p>
+
+<script>
+  const KEY = "asli-naqli-score";
+  const RIGHT = "شاباش! یہ پیغام نقلی ہے۔ اصلی انعام کے لیے پہلے پیسے نہیں مانگے جاتے۔";
+  const WRONG = "یہ ایک جال تھا، لیکن آپ یہاں محفوظ ہیں۔ دوبارہ دیکھیں: انعام دینے سے پہلے پیسے مانگے گئے ہیں۔";
+  const $ = id => document.getElementById(id);
+
+  // Storage can be blocked (e.g. private browsing); the page still works without it.
+  let score = 0;
+  try { score = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
+  $("score").textContent = score;
+
+  function show(text) {
+    $("feedback").textContent = text;
+    $("feedback").scrollIntoView({ block: "nearest" });
+  }
+
+  $("fake").addEventListener("click", () => {
+    // One question, so a saved score above 0 means the point was already given.
+    if (score === 0) {
+      score = 1;
+      $("score").textContent = score;
+      try { localStorage.setItem(KEY, score); } catch (e) {}
+    }
+    show(RIGHT);
+  });
+
+  $("real").addEventListener("click", () => show(WRONG));
+
+  $("speaker").addEventListener("click", () => {
+    $("audio").currentTime = 0;
+    $("audio").play().catch(() => {});
+  });
+</script>
+</body>
+</html>
